@@ -1,0 +1,43 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: storyweaver-backend
+  namespace: gen-lang-client-0883328200
+  labels:
+    cloud.googleapis.com/location: us-east1
+
+# NOTE: This file is a DEPLOYMENT TEMPLATE. Do not commit real credentials.
+# Inject secrets (e.g., DATABASE_URL, API keys) at deploy time via Secret Manager
+# or CI/CD variables.
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/cloudsql-instances: gen-lang-client-0883328200:us-east1:storyweaver-postgres
+        autoscaling.knative.dev/maxScale: '10'
+    spec:
+      serviceAccountName: 163945717995-compute@developer.gserviceaccount.com
+      containers:
+      - image: gcr.io/gen-lang-client-0883328200/storyweaver-backend@sha256:c23e5c1f0d577120d8c562ec85434eecf644efa8ffa4be344d13bb66f00ed123
+        ports:
+        - containerPort: 8080
+        env:
+        - name: NODE_ENV
+          value: production
+        - name: PORT
+          value: "8080"
+        - name: SERVE_UI
+          value: "true"
+        - name: CORS_ORIGIN
+          value: "*"
+        - name: GCS_BUCKET
+          value: storyweaver-media-gen-lang-client-0883328200
+        - name: GCS_MAKE_PUBLIC
+          value: "true"
+        - name: DATABASE_URL
+          value: postgresql://storyweaver_user:__REDACTED__@localhost/storyweaver?host=/cloudsql/gen-lang-client-0883328200:us-east1:storyweaver-postgres
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: storyweaver-gemini-key
+              key: latest

@@ -1,0 +1,5 @@
+{
+  "name": "StoryWeaver",
+  "description": "Transforms any PowerPoint presentation into an interactive children's book with a sharable URL.",
+  "requestFramePermissions": []
+}
